@@ -1,0 +1,49 @@
+import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+import { Counter } from "@/components/ui/counter";
+import { Tabs, Tab } from "@/components/ui/tabs";
+
+# Componentes que viven dentro de MDX
+
+MDX no sirve solo para escribir texto. Cada archivo puede montar componentes React con estado, accesibilidad y estilos del sistema de diseño.
+
+## Un contador de verdad
+
+Este componente es cliente. Su estado no pertenece al Markdown: pertenece a React.
+
+<Counter label="Prueba el contador" initial={3} />
+
+## Contenido por pestañas
+
+Las pestañas permiten mostrar alternativas sin ocultar información importante a lectores que no usan JavaScript.
+
+<Tabs>
+  <Tab title="Markdown">Sintaxis sencilla para párrafos, listas, enlaces y código.</Tab>
+  <Tab title="React">Componentes con props, estado, composición y eventos.</Tab>
+  <Tab title="MDX">Markdown y React en el mismo documento, sin salir del archivo.</Tab>
+</Tabs>
+
+## Cuándo usar cada pieza
+
+| Necesidad              | Componente  |
+| ---------------------- | ----------- |
+| Una acción puntual     | `Button`    |
+| Estado local pequeño   | `Counter`   |
+| Destacar una idea      | `Callout`   |
+| Mostrar variantes      | `Tabs`      |
+| Compartir un fragmento | `CodeBlock` |
+
+<Callout tone="success" title="Regla práctica">
+  Mantén el Markdown encargado del contenido y deja la interactividad en componentes con una
+  responsabilidad clara.
+</Callout>
+
+## Accesibilidad desde el principio
+
+- Usa botones reales para acciones reales.
+- Anuncia cambios importantes con regiones `aria-live`.
+- No dependas solo del color para comunicar un estado.
+- Conserva un orden de foco predecible.
+- Respeta `prefers-reduced-motion`.
+
+<Badge>React 19</Badge> <Badge>TypeScript estricto</Badge> <Badge>Tailwind 4</Badge>

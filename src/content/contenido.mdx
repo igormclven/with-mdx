@@ -1,0 +1,69 @@
+import { Callout } from "@/components/ui/callout";
+
+# Contenido, rutas y metadatos
+
+Este laboratorio usa un registro pequeño y explícito. No necesita CMS, base de datos ni lectura del sistema de archivos en runtime.
+
+## Un registro tipado
+
+Cada guía importa su componente MDX y declara los metadatos que necesita el índice.
+
+```ts title="src/content/guides.ts"
+import type { MDXComponent } from "mdx/types";
+import Configuracion from "./configuracion.mdx";
+
+export type GuideMeta = {
+  slug: "configuracion";
+  title: string;
+  description: string;
+  order: number;
+  level: "inicial" | "intermedio";
+  topics: string[];
+};
+
+export type GuideEntry = GuideMeta & {
+  Content: MDXComponent;
+};
+
+export const guides: GuideEntry[] = [
+  {
+    slug: "configuracion",
+    title: "Configura MDX en Next.js",
+    description: "La base completa del App Router.",
+    order: 1,
+    level: "inicial",
+    topics: ["Next.js", "MDX", "Turbopack"],
+    Content: Configuracion,
+  },
+];
+```
+
+## Rutas estáticas
+
+`generateStaticParams` convierte los slugs del registro en páginas. `dynamicParams = false` evita que una URL desconocida intente buscar contenido inexistente.
+
+```tsx title="src/app/guias/[slug]/page.tsx"
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return guides.map((guide) => ({ slug: guide.slug }));
+}
+```
+
+## Metadatos por guía
+
+`generateMetadata` lee el mismo registro que la página. Así, el título de la pestaña y la tarjeta del índice no pueden divergir.
+
+<Callout tone="warning" title="Contenido confiable">
+  Los MDX del repositorio pueden importar módulos porque son código revisado. El editor para
+  visitantes utiliza un perfil distinto y mucho más restrictivo.
+</Callout>
+
+## Añadir una guía
+
+1. Crea un archivo en `src/content`.
+2. Importa su componente en `src/content/guides.ts`.
+3. Añade metadatos y un slug único.
+4. Ejecuta `npm run check`.
+
+El índice, el mapa del sitio y las rutas estáticas se actualizan desde esa única fuente de verdad.

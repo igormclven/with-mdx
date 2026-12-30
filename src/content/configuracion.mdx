@@ -1,0 +1,85 @@
+import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+
+# Configura MDX en Next.js
+
+MDX combina Markdown con JSX. En este proyecto se compila en tiempo de construcción y se renderiza con React 19 dentro del App Router.
+
+<Badge>Next.js 16</Badge> <Badge>MDX 3</Badge> <Badge>App Router</Badge>
+
+## 1. Instala la integración oficial
+
+La integración vive en `@next/mdx`. Necesitas el compilador, el loader y el runtime de React:
+
+```bash
+npm install @next/mdx @mdx-js/loader @mdx-js/react @types/mdx
+```
+
+## 2. Extiende la configuración
+
+El archivo `next.config.ts` registra Markdown y MDX como extensiones de página. También añade GFM, resaltado de sintaxis y anclas automáticas en los encabezados.
+
+```ts title="next.config.ts"
+import createMDX from "@next/mdx";
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+};
+
+export default createMDX({
+  extension: /\.(md|mdx)$/,
+  options: {
+    remarkPlugins: ["remark-gfm"],
+    rehypePlugins: [
+      ["rehype-pretty-code", { theme: "github-dark", keepBackground: false }],
+      "rehype-slug",
+    ],
+  },
+})(nextConfig);
+```
+
+<Callout tone="info" title="¿Por qué nombres de plugins en cadena?">
+  Turbopack necesita opciones serializables. Usar el nombre del paquete evita pasar funciones o
+  temas importados a través de la configuración.
+</Callout>
+
+## 3. Declara el mapa de componentes
+
+El App Router exige un archivo `mdx-components.tsx`. Desde ahí puedes reemplazar elementos Markdown y registrar componentes propios.
+
+```tsx title="src/mdx-components.tsx"
+import type { MDXComponents } from "mdx/types";
+import { Counter } from "@/components/ui/counter";
+
+const components: MDXComponents = { Counter };
+
+export function useMDXComponents(): MDXComponents {
+  return components;
+}
+```
+
+## 4. Crea una página MDX
+
+Una página puede vivir directamente en `app`. También puede importar componentes y exportar metadatos como cualquier módulo.
+
+```mdx title="src/app/laboratorio/page.mdx"
+import { Counter } from "@/components/ui/counter";
+
+export const metadata = {
+  title: "Laboratorio MDX",
+};
+
+# Prueba MDX
+
+<Counter />
+```
+
+## 5. Comprueba el resultado
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Si el build pasa, ya puedes navegar por una página MDX renderizada en el servidor. La interactividad llega cuando esa página monta un componente cliente.
